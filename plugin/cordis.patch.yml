@@ -1,0 +1,4 @@
+# T3-style sidebar bundle: the client half lives in client.js.
+- insert:
+    - id: dsh-t3code-sidebar-plugin
+      name: 'dsh-t3code-sidebar-plugin'
