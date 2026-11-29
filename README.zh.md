@@ -27,11 +27,17 @@
 
 ## 安装与使用
 
-目前是本地插件，仓库和正式发布方式还在确定中。
+仓库：[tiiime/dsh-t3code-sidebar-plugin](https://github.com/tiiime/dsh-t3code-sidebar-plugin)
 
-本地体验：把 plugin 目录放到本地后，在 DSH 的 **插件 → 添加插件** 中选择该目录即可。安装后默认进入 T3 模式，用底部的 **T3 / DSH** 切回原版。
+克隆仓库后，在 DSH 中添加 `plugin` 目录：
 
-> GitHub 仓库 / npm 包 / 插件市场发布方式待讨论后补充。
+    git clone https://github.com/tiiime/dsh-t3code-sidebar-plugin.git
+
+1. 打开 **DSH → 插件 → 添加插件**。
+2. 选择克隆下来的 `plugin` 目录，必须使用绝对路径，例如 `.../dsh-t3code-sidebar-plugin/plugin`。
+3. 安装后默认进入 T3 模式，用底部的 **T3 / DSH** 切回原版。
+
+> 插件页不接受 `~/...`，请使用绝对路径。npm 和插件市场发布方式后续再补。
 
 ## 隐私
 
