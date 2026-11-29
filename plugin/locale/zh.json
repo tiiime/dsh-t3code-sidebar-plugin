@@ -97,5 +97,7 @@
   "settle": "收尾",
   "unsettle": "取消收尾",
   "account": "账户",
-  "t3Mode": "T3 模式"
+  "t3Mode": "T3 模式",
+  "gitRepository": "Git 仓库",
+  "worktree": "工作树"
 }

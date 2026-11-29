@@ -855,6 +855,18 @@ body[data-ds-dark-theme] .t3s-thread[data-active='true'] {
   color: var(--t3s-green);
 }
 
+.t3s-meta-tag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, var(--t3s-dim) 35%, transparent);
+  border-radius: 3px;
+  color: var(--t3s-dim);
+  font-size: 9px;
+  line-height: 13px;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+
 .t3s-actions {
   position: absolute;
   top: 6px;
@@ -1428,7 +1440,9 @@ var en_default = {
   settle: "Settle",
   unsettle: "Un-settle",
   account: "Account",
-  t3Mode: "T3 mode"
+  t3Mode: "T3 mode",
+  gitRepository: "git repo",
+  worktree: "worktree"
 };
 
 // src/client/t3shell.jsx
@@ -1856,10 +1870,34 @@ function StatusPill({ row, tr, now, language }) {
   }
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "t3s-status", children: relativeTime(row.updatedAt, now, tr, language) });
 }
-function DragGhost({ row, kind, width, tr, now, language }) {
+function useGitInfo(row, inspectGit2) {
+  const [git, setGit] = (0, import_react.useState)(null);
+  const sessionId = row?.id;
+  const cwd = row?.session?.cwd;
+  (0, import_react.useEffect)(() => {
+    let active = true;
+    if (typeof inspectGit2 !== "function" || typeof cwd !== "string" || cwd === "") {
+      setGit(null);
+      return () => {
+        active = false;
+      };
+    }
+    Promise.resolve(inspectGit2(sessionId, cwd)).then((value) => {
+      if (active) setGit(value);
+    }).catch(() => {
+      if (active) setGit(null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [inspectGit2, sessionId, cwd]);
+  return git;
+}
+function DragGhost({ row, kind, width, inspectGit: inspectGit2, tr, now, language }) {
   const title = titleOf(row, tr);
   const project = projectName(row, tr);
-  const meta = row.archived ? tr("archived") : shortPath(row.session?.cwd) || tr("local");
+  const git = useGitInfo(row, inspectGit2);
+  const meta = row.archived ? tr("archived") : git?.isGit ? git.branch || tr("gitRepository") : shortPath(row.session?.cwd) || tr("local");
   if (kind === "snoozed" || kind === "settled") {
     return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "t3s-drag-ghost", style: { width }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "t3s-slim t3s-drag-card", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProjectBadge, { title: project }),
@@ -1875,9 +1913,10 @@ function DragGhost({ row, kind, width, tr, now, language }) {
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusPill, { row, tr, now, language })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "t3s-title", children: title }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "t3s-meta", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "branch", size: 12 }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: meta })
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "t3s-meta", title: git?.isGit ? [git.branch, git.worktree ? tr("worktree") : null, git.root].filter(Boolean).join(" \xB7 ") : meta, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: git?.isGit ? "branch" : "folder", size: 12 }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: meta }),
+      git?.worktree ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "t3s-meta-tag", children: tr("worktree") }) : null
     ] })
   ] }) });
 }
@@ -1956,14 +1995,15 @@ function ThreadMenu({ row, onStatus, onSnooze, onPin, onSettle, onArchive, onRen
     ] }) : null
   ] });
 }
-function ThreadRow({ row, kind, current, menuOpen, snoozeOpen, renaming, renameDraft, dragging, dropBefore, onOpen, onMenu, onSnoozeMenu, onContextMenu, onStatus, onSnooze, onPin, onSettle, onArchive, onRename, onRenameDraft, onRenameSubmit, onRenameCancel, onFork, onCopy, onPointerDown, useSessionAccess, tr, now, language }) {
+function ThreadRow({ row, kind, current, menuOpen, snoozeOpen, renaming, renameDraft, dragging, dropBefore, onOpen, onMenu, onSnoozeMenu, onContextMenu, onStatus, onSnooze, onPin, onSettle, onArchive, onRename, onRenameDraft, onRenameSubmit, onRenameCancel, onFork, onCopy, onPointerDown, useSessionAccess, inspectGit: inspectGit2, tr, now, language }) {
   const canPin = useSessionAccess(row.id, row.pinned ? "workspace/unpinSession" : "workspace/pinSession");
   const canArchive = useSessionAccess(row.id, row.archived ? "workspace/unarchiveSession" : "workspace/archiveSession");
   const canRename = useSessionAccess(row.id, "session/rename");
   const title = titleOf(row, tr);
   const project = projectName(row, tr);
   const wake = row.category === "snoozed" ? formatWake(row.snoozedUntil, tr, language) : null;
-  const meta = row.archived ? tr("archived") : shortPath(row.session?.cwd) || tr("local");
+  const git = useGitInfo(row, inspectGit2);
+  const meta = row.archived ? tr("archived") : git?.isGit ? git.branch || tr("gitRepository") : shortPath(row.session?.cwd) || tr("local");
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
     "div",
     {
@@ -2026,9 +2066,10 @@ function ThreadRow({ row, kind, current, menuOpen, snoozeOpen, renaming, renameD
             onRenameCancel();
           }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "x", size: 13 }) })
         ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "t3s-title", children: title }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "t3s-meta", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "branch", size: 12 }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "t3s-meta", title: git?.isGit ? [git.branch, git.worktree ? tr("worktree") : null, git.root].filter(Boolean).join(" \xB7 ") : meta, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: git?.isGit ? "branch" : "folder", size: 12 }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: meta }),
+          git?.worktree ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "t3s-meta-tag", children: tr("worktree") }) : null,
           wake ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "\xB7" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: wake })
@@ -2630,6 +2671,7 @@ function T3Shell({
       dragging: dragState?.id === row.id,
       dropBefore: dropTarget !== null && dropTarget.id === row.id && dropTarget.kind === row.category ? dropTarget.before : null,
       useSessionAccess,
+      inspectGit: actions.inspectGit,
       tr,
       now,
       language
@@ -2770,7 +2812,7 @@ function T3Shell({
         ref: ghostRef,
         className: "t3s-drag-ghost",
         style: { width: dragState.width },
-        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DragGhost, { row: dragState.row, kind: dragState.kind, width: dragState.width, tr, now, language })
+        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DragGhost, { row: dragState.row, kind: dragState.kind, width: dragState.width, inspectGit: actions.inspectGit, tr, now, language })
       }
     ) : null,
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "t3s-footer", children: [
@@ -3155,17 +3197,120 @@ var zh_default = {
   settle: "\u6536\u5C3E",
   unsettle: "\u53D6\u6D88\u6536\u5C3E",
   account: "\u8D26\u6237",
-  t3Mode: "T3 \u6A21\u5F0F"
+  t3Mode: "T3 \u6A21\u5F0F",
+  gitRepository: "Git \u4ED3\u5E93",
+  worktree: "\u5DE5\u4F5C\u6811"
 };
 
 // src/client/index.jsx
 var NS = "dshT3Sidebar";
 var MODE_KEY = "dsh-t3-sidebar:mode";
-var DEFAULT_MODE_KEY = "dsh-t3-sidebar:default-t3:0.3.3";
-var inject = ["slots", "uiWorkspace", "workspaces", "sessions", "uiSession", "layout", "locale", "remote", "accountUi", "remote.account", "remoteAccess"];
+var DEFAULT_MODE_KEY = "dsh-t3-sidebar:default-t3:0.3.4";
+var GIT_CACHE = /* @__PURE__ */ new Map();
+var inject = ["slots", "uiWorkspace", "workspaces", "sessions", "uiSession", "layout", "locale", "remote", "accountUi", "remote.account", "remote.workspaceFiles", "remoteAccess"];
 function iconDict(dict) {
   const { meta, ...rest } = dict;
   return rest;
+}
+function parentPath(value) {
+  const normalized = String(value).replace(/[\\/]+$/, "");
+  const cut = Math.max(normalized.lastIndexOf("/"), normalized.lastIndexOf("\\"));
+  if (cut <= 0) return normalized;
+  return normalized.slice(0, cut);
+}
+function joinPath(base, child) {
+  const normalized = String(base).replace(/[\\/]+$/, "");
+  return normalized + "/" + child;
+}
+function resolvePath(base, target) {
+  const normalizedTarget = String(target).replace(/\\/g, "/");
+  if (/^(?:[A-Za-z]:)?\//.test(normalizedTarget)) return normalizedTarget;
+  const parts = String(base).replace(/\\/g, "/").split("/");
+  if (parts[0] === "") parts.shift();
+  for (const part of normalizedTarget.split("/")) {
+    if (part === "" || part === ".") continue;
+    if (part === "..") parts.pop();
+    else parts.push(part);
+  }
+  return "/" + parts.join("/");
+}
+function branchFromHead(text) {
+  const line = String(text ?? "").trim().split(/\r?\n/, 1)[0];
+  if (line.startsWith("ref: refs/heads/")) return line.slice("ref: refs/heads/".length);
+  if (line.startsWith("ref: ")) return line.slice("ref: ".length);
+  if (/^[0-9a-f]{7,40}$/i.test(line)) return line.slice(0, 7);
+  return null;
+}
+async function readGitText(ctx, sessionId, path) {
+  try {
+    const result = await ctx.remote.workspaceFiles.read(sessionId, path, { limit: 1 });
+    return result?.ok ? result.value?.text ?? null : null;
+  } catch {
+    return null;
+  }
+}
+async function listGitDirectory(ctx, sessionId, path) {
+  try {
+    const result = await ctx.remote.workspaceFiles.list(sessionId, path);
+    return result?.ok ? result.value : null;
+  } catch {
+    return null;
+  }
+}
+async function inspectGitAt(ctx, sessionId, directory, entryType) {
+  const dotGit = joinPath(directory, ".git");
+  if (entryType === "directory") {
+    const head2 = await readGitText(ctx, sessionId, joinPath(dotGit, "HEAD"));
+    return {
+      isGit: true,
+      worktree: false,
+      branch: branchFromHead(head2),
+      root: directory,
+      gitDir: dotGit
+    };
+  }
+  const pointer = await readGitText(ctx, sessionId, dotGit);
+  const match = /^\s*gitdir:\s*(.+?)\s*$/m.exec(pointer ?? "");
+  if (match === null) {
+    return { isGit: true, worktree: false, branch: null, root: directory, gitDir: null };
+  }
+  const gitDir = resolvePath(directory, match[1]);
+  const worktree = /[\\/]worktrees[\\/]/.test(gitDir);
+  const head = await readGitText(ctx, sessionId, joinPath(gitDir, "HEAD"));
+  const common = await readGitText(ctx, sessionId, joinPath(gitDir, "commondir"));
+  const commonDir = common === null ? null : resolvePath(gitDir, common.trim());
+  return {
+    isGit: true,
+    worktree,
+    branch: branchFromHead(head),
+    root: worktree && commonDir !== null ? parentPath(commonDir) : null,
+    gitDir
+  };
+}
+async function loadGitInfo(ctx, sessionId, cwd) {
+  if (ctx.remote?.workspaceFiles === void 0) return null;
+  let directory = cwd;
+  for (let depth = 0; depth < 8; depth += 1) {
+    const listing = await listGitDirectory(ctx, sessionId, directory);
+    const entry = listing?.entries?.find((candidate) => candidate.name === ".git");
+    if (entry !== void 0) {
+      return inspectGitAt(ctx, sessionId, directory, entry.type);
+    }
+    const parent = parentPath(directory);
+    if (parent === directory) break;
+    directory = parent;
+  }
+  return { isGit: false };
+}
+function inspectGit(ctx, sessionId, cwd) {
+  if (typeof cwd !== "string" || cwd === "" || ctx.remote?.workspaceFiles === void 0) {
+    return Promise.resolve(null);
+  }
+  const key = sessionId + "\0" + cwd;
+  if (!GIT_CACHE.has(key)) {
+    GIT_CACHE.set(key, loadGitInfo(ctx, sessionId, cwd).catch(() => null));
+  }
+  return GIT_CACHE.get(key);
 }
 function applyInstallDefault() {
   try {
@@ -3279,6 +3424,7 @@ function apply(ctx) {
       ctx.uiWorkspace.startSession(workspace.workspaceId);
       return workspace;
     },
+    inspectGit: (sessionId, cwd) => inspectGit(ctx, sessionId, cwd),
     setMode: (next) => {
       mode.set(next);
     },

@@ -412,10 +412,29 @@ function StatusPill({ row, tr, now, language }) {
   return <span className="t3s-status">{relativeTime(row.updatedAt, now, tr, language)}</span>
 }
 
-function DragGhost({ row, kind, width, tr, now, language }) {
+function useGitInfo(row, inspectGit) {
+  const [git, setGit] = useState(null)
+  const sessionId = row?.id
+  const cwd = row?.session?.cwd
+  useEffect(() => {
+    let active = true
+    if (typeof inspectGit !== 'function' || typeof cwd !== 'string' || cwd === '') {
+      setGit(null)
+      return () => { active = false }
+    }
+    Promise.resolve(inspectGit(sessionId, cwd))
+      .then(value => { if (active) setGit(value) })
+      .catch(() => { if (active) setGit(null) })
+    return () => { active = false }
+  }, [inspectGit, sessionId, cwd])
+  return git
+}
+
+function DragGhost({ row, kind, width, inspectGit, tr, now, language }) {
   const title = titleOf(row, tr)
   const project = projectName(row, tr)
-  const meta = row.archived ? tr('archived') : (shortPath(row.session?.cwd) || tr('local'))
+  const git = useGitInfo(row, inspectGit)
+  const meta = row.archived ? tr('archived') : (git?.isGit ? (git.branch || tr('gitRepository')) : (shortPath(row.session?.cwd) || tr('local')))
   if (kind === 'snoozed' || kind === 'settled') {
     return (
       <div className="t3s-drag-ghost" style={{ width }}>
@@ -437,7 +456,7 @@ function DragGhost({ row, kind, width, tr, now, language }) {
           <StatusPill row={row} tr={tr} now={now} language={language} />
         </div>
         <span className="t3s-title">{title}</span>
-        <div className="t3s-meta"><Icon name="branch" size={12} /><span>{meta}</span></div>
+        <div className="t3s-meta" title={git?.isGit ? [git.branch, git.worktree ? tr('worktree') : null, git.root].filter(Boolean).join(' · ') : meta}><Icon name={git?.isGit ? 'branch' : 'folder'} size={12} /><span>{meta}</span>{git?.worktree ? <span className="t3s-meta-tag">{tr('worktree')}</span> : null}</div>
       </div>
     </div>
   )
@@ -499,14 +518,15 @@ function ThreadMenu({ row, onStatus, onSnooze, onPin, onSettle, onArchive, onRen
   )
 }
 
-function ThreadRow({ row, kind, current, menuOpen, snoozeOpen, renaming, renameDraft, dragging, dropBefore, onOpen, onMenu, onSnoozeMenu, onContextMenu, onStatus, onSnooze, onPin, onSettle, onArchive, onRename, onRenameDraft, onRenameSubmit, onRenameCancel, onFork, onCopy, onPointerDown, useSessionAccess, tr, now, language }) {
+function ThreadRow({ row, kind, current, menuOpen, snoozeOpen, renaming, renameDraft, dragging, dropBefore, onOpen, onMenu, onSnoozeMenu, onContextMenu, onStatus, onSnooze, onPin, onSettle, onArchive, onRename, onRenameDraft, onRenameSubmit, onRenameCancel, onFork, onCopy, onPointerDown, useSessionAccess, inspectGit, tr, now, language }) {
   const canPin = useSessionAccess(row.id, row.pinned ? 'workspace/unpinSession' : 'workspace/pinSession')
   const canArchive = useSessionAccess(row.id, row.archived ? 'workspace/unarchiveSession' : 'workspace/archiveSession')
   const canRename = useSessionAccess(row.id, 'session/rename')
   const title = titleOf(row, tr)
   const project = projectName(row, tr)
   const wake = row.category === 'snoozed' ? formatWake(row.snoozedUntil, tr, language) : null
-  const meta = row.archived ? tr('archived') : (shortPath(row.session?.cwd) || tr('local'))
+  const git = useGitInfo(row, inspectGit)
+  const meta = row.archived ? tr('archived') : (git?.isGit ? (git.branch || tr('gitRepository')) : (shortPath(row.session?.cwd) || tr('local')))
   return (
     <div
       className="t3s-thread"
@@ -554,9 +574,10 @@ function ThreadRow({ row, kind, current, menuOpen, snoozeOpen, renaming, renameD
       ) : (
         <span className="t3s-title">{title}</span>
       )}
-      <div className="t3s-meta">
-        <Icon name="branch" size={12} />
+      <div className="t3s-meta" title={git?.isGit ? [git.branch, git.worktree ? tr('worktree') : null, git.root].filter(Boolean).join(' · ') : meta}>
+        <Icon name={git?.isGit ? 'branch' : 'folder'} size={12} />
         <span>{meta}</span>
+        {git?.worktree ? <span className="t3s-meta-tag">{tr('worktree')}</span> : null}
         {wake ? <><span>·</span><span>{wake}</span></> : null}
         {row.childRunning > 0 ? <><span>·</span><span>{tr('runningChild', { n: row.childRunning })}</span></> : null}
       </div>
@@ -1184,6 +1205,7 @@ function T3Shell({
       dragging={dragState?.id === row.id}
       dropBefore={dropTarget !== null && dropTarget.id === row.id && dropTarget.kind === row.category ? dropTarget.before : null}
       useSessionAccess={useSessionAccess}
+      inspectGit={actions.inspectGit}
       tr={tr}
       now={now}
       language={language}
@@ -1337,7 +1359,7 @@ function T3Shell({
           className="t3s-drag-ghost"
           style={{ width: dragState.width }}
         >
-          <DragGhost row={dragState.row} kind={dragState.kind} width={dragState.width} tr={tr} now={now} language={language} />
+          <DragGhost row={dragState.row} kind={dragState.kind} width={dragState.width} inspectGit={actions.inspectGit} tr={tr} now={now} language={language} />
         </div>
       ) : null}
       <div className="t3s-footer">

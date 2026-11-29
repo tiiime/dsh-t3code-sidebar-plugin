@@ -557,6 +557,18 @@ body[data-ds-dark-theme] .t3s-thread[data-active='true'] {
   color: var(--t3s-green);
 }
 
+.t3s-meta-tag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, var(--t3s-dim) 35%, transparent);
+  border-radius: 3px;
+  color: var(--t3s-dim);
+  font-size: 9px;
+  line-height: 13px;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+
 .t3s-actions {
   position: absolute;
   top: 6px;
