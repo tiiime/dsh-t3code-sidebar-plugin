@@ -1,0 +1,69 @@
+name: Publish npm
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+
+      - name: Resolve and validate version
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./plugin/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            if [ "v$version" != "${GITHUB_REF_NAME:-}" ]; then
+              echo "Tag ${GITHUB_REF_NAME} does not match package version v$version" >&2
+              exit 1
+            fi
+          fi
+
+          if npm view "dsh-t3code-sidebar-plugin@$version" version >/dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "dsh-t3code-sidebar-plugin@$version is already published; skipping."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "dsh-t3code-sidebar-plugin@$version will be published."
+          fi
+
+      - name: Install, build, and test
+        if: steps.release.outputs.publish == 'true'
+        working-directory: plugin
+        run: |
+          npm ci
+          npm run build
+          npm test
+
+      - name: Publish to npm
+        if: steps.release.outputs.publish == 'true'
+        working-directory: plugin
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --provenance
