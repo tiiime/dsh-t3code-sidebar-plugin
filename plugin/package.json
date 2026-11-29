@@ -1,10 +1,16 @@
 {
   "name": "dsh-t3code-sidebar-plugin",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "DSH T3 Code Sidebar: a T3 Code-style sidebar for DeepSeek Harness with a toggle back to the original sidebar",
   "license": "MIT",
   "author": "tiiime",
-  "keywords": ["dsh", "deepseek-harness", "t3-code", "sidebar", "plugin"],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "t3-code",
+    "sidebar",
+    "plugin"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tiiime/dsh-t3code-sidebar-plugin.git"

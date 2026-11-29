@@ -30,6 +30,9 @@ jobs:
           cache: npm
           cache-dependency-path: plugin/package-lock.json
 
+      - name: Use latest npm
+        run: npm install -g npm@latest
+
       - name: Resolve and validate version
         id: release
         shell: bash
@@ -64,6 +67,4 @@ jobs:
       - name: Publish to npm
         if: steps.release.outputs.publish == 'true'
         working-directory: plugin
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public --provenance
