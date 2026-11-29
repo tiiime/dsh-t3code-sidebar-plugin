@@ -3161,10 +3161,19 @@ var zh_default = {
 // src/client/index.jsx
 var NS = "dshT3Sidebar";
 var MODE_KEY = "dsh-t3-sidebar:mode";
+var DEFAULT_MODE_KEY = "dsh-t3-sidebar:default-t3:0.3.3";
 var inject = ["slots", "uiWorkspace", "workspaces", "sessions", "uiSession", "layout", "locale", "remote", "accountUi", "remote.account", "remoteAccess"];
 function iconDict(dict) {
   const { meta, ...rest } = dict;
   return rest;
+}
+function applyInstallDefault() {
+  try {
+    if (window.localStorage.getItem(DEFAULT_MODE_KEY) === "1") return;
+    window.localStorage.setItem(MODE_KEY, "t3");
+    window.localStorage.setItem(DEFAULT_MODE_KEY, "1");
+  } catch {
+  }
 }
 function readMode() {
   try {
@@ -3198,6 +3207,7 @@ function createModeStore() {
   };
 }
 function apply(ctx) {
+  applyInstallDefault();
   ctx.effect(() => ctx.locale.register(NS, { en: iconDict(en_default), zh: iconDict(zh_default) }), "dsh-t3-sidebar: dictionaries");
   const mode = createModeStore();
   let accountProfileCache = null;
