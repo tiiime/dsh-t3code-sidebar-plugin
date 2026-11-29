@@ -1,6 +1,6 @@
 # DSH T3 Code Sidebar
 
-[English](README.md) · [简体中文](README.zh.md)
+[English](README.md) · **简体中文**
 
 给 DeepSeek Harness 的侧边栏插件：在 **T3 Code 风格侧栏** 和 **DSH 原版侧边栏** 之间一键切换。
 

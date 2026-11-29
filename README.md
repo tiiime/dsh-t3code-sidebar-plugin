@@ -1,6 +1,6 @@
 # DSH T3 Code Sidebar
 
-[English](README.md) · [简体中文](README.zh.md)
+**English** · [简体中文](README.zh.md)
 
 A sidebar plugin for DeepSeek Harness. Switch with one click between a **T3 Code-style sidebar** and the **original DSH sidebar**.
 
