@@ -27,17 +27,21 @@
 
 ## 安装与使用
 
-仓库：[tiiime/dsh-t3code-sidebar-plugin](https://github.com/tiiime/dsh-t3code-sidebar-plugin)
+已发布到 npm：[dsh-t3code-sidebar-plugin](https://www.npmjs.com/package/dsh-t3code-sidebar-plugin)。
 
-克隆仓库后，在 DSH 中添加 `plugin` 目录：
+### 从 npm 安装
+
+1. 打开 **DSH → 插件 → 添加插件**。
+2. 输入包名：`dsh-t3code-sidebar-plugin`。
+3. 安装后默认进入 T3 模式，用底部的 **T3 / DSH** 切回原版。
+
+### 从源码安装
 
     git clone https://github.com/tiiime/dsh-t3code-sidebar-plugin.git
 
-1. 打开 **DSH → 插件 → 添加插件**。
-2. 选择克隆下来的 `plugin` 目录，必须使用绝对路径，例如 `.../dsh-t3code-sidebar-plugin/plugin`。
-3. 安装后默认进入 T3 模式，用底部的 **T3 / DSH** 切回原版。
+在 **DSH → 插件 → 添加插件** 中选择克隆下来的 `plugin` 目录，必须使用绝对路径，例如 `.../dsh-t3code-sidebar-plugin/plugin`。
 
-> 插件页不接受 `~/...`，请使用绝对路径。npm 和插件市场发布方式后续再补。
+> 插件页不接受 `~/...`，请使用绝对路径。
 
 ## 隐私
 

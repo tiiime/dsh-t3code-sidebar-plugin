@@ -27,17 +27,21 @@ Keeps the native DSH sidebar, settings, account, plugins, and archive views. The
 
 ## Install and usage
 
-Repository: [tiiime/dsh-t3code-sidebar-plugin](https://github.com/tiiime/dsh-t3code-sidebar-plugin)
+Published on npm: [dsh-t3code-sidebar-plugin](https://www.npmjs.com/package/dsh-t3code-sidebar-plugin).
 
-Clone it, then add the `plugin` directory in DSH:
+### From npm
+
+1. Open **DSH → Plugins → Add plugin**.
+2. Enter the package name: `dsh-t3code-sidebar-plugin`.
+3. T3 mode is enabled by default. Use **T3 / DSH** in the footer to switch back.
+
+### From source
 
     git clone https://github.com/tiiime/dsh-t3code-sidebar-plugin.git
 
-1. Open **DSH → Plugins → Add plugin**.
-2. Choose the **absolute path** to the cloned `plugin` directory, for example `.../dsh-t3code-sidebar-plugin/plugin`.
-3. T3 mode is enabled by default. Use **T3 / DSH** in the footer to switch back.
+Choose the **absolute path** to the cloned `plugin` directory in **DSH → Plugins → Add plugin**, for example `.../dsh-t3code-sidebar-plugin/plugin`.
 
-> The plugin manager does not accept `~/...`; use an absolute path. npm and marketplace distribution may follow.
+> The plugin manager does not accept `~/...`; use an absolute path.
 
 ## Privacy
 
