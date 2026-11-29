@@ -1427,7 +1427,8 @@ var en_default = {
   wakeNow: "Wake now",
   settle: "Settle",
   unsettle: "Un-settle",
-  account: "Account"
+  account: "Account",
+  t3Mode: "T3 mode"
 };
 
 // src/client/t3shell.jsx
@@ -3050,7 +3051,7 @@ function AccountBar({ wide, openSettings, accountProfile, refreshAccountProfile,
     ),
     wide ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: "dsh-account-name", title: label, onClick: () => openSettings("account"), children: label }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: "dsh-account-settings", "aria-label": t("settings"), title: t("settings"), onClick: () => openSettings(), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(DshNativeIcon, { name: "settings", size: 15 }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: "dsh-account-t3", "aria-label": t("switchToT3"), title: t("switchToT3"), onClick: toggleMode, children: wide ? "T3 \u6A21\u5F0F" : "T3" })
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: "dsh-account-t3", "aria-label": t("switchToT3"), title: t("switchToT3"), onClick: toggleMode, children: wide ? t("t3Mode") : "T3" })
   ] });
 }
 
@@ -3153,7 +3154,8 @@ var zh_default = {
   wakeNow: "\u7ACB\u5373\u5524\u9192",
   settle: "\u6536\u5C3E",
   unsettle: "\u53D6\u6D88\u6536\u5C3E",
-  account: "\u8D26\u6237"
+  account: "\u8D26\u6237",
+  t3Mode: "T3 \u6A21\u5F0F"
 };
 
 // src/client/index.jsx

@@ -70,7 +70,7 @@ export default function AccountBar({ wide, openSettings, accountProfile, refresh
         <DshNativeIcon name="settings" size={15} />
       </button>
       <button type="button" className="dsh-account-t3" aria-label={t('switchToT3')} title={t('switchToT3')} onClick={toggleMode}>
-        {wide ? 'T3 模式' : 'T3'}
+        {wide ? t('t3Mode') : 'T3'}
       </button>
     </div>
   )

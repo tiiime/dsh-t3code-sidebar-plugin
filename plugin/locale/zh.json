@@ -96,5 +96,6 @@
   "wakeNow": "立即唤醒",
   "settle": "收尾",
   "unsettle": "取消收尾",
-  "account": "账户"
+  "account": "账户",
+  "t3Mode": "T3 模式"
 }

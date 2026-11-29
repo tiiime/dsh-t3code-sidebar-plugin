@@ -96,5 +96,6 @@
   "wakeNow": "Wake now",
   "settle": "Settle",
   "unsettle": "Un-settle",
-  "account": "Account"
+  "account": "Account",
+  "t3Mode": "T3 mode"
 }

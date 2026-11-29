@@ -8,7 +8,7 @@ A sidebar plugin for DeepSeek Harness. Switch with one click between a **T3 Code
 
 ## One-click switch
 
-- Original sidebar footer: click **T3 模式**.
+- Original sidebar footer: click **T3 mode**.
 - T3 mode footer: click **T3 / DSH**.
 - Shortcut: **⌘⇧T** on macOS, **Ctrl+Shift+T** on Windows/Linux.
 - Your choice is remembered across DSH restarts.
@@ -23,7 +23,7 @@ A sidebar plugin for DeepSeek Harness. Switch with one click between a **T3 Code
 
 ## Original mode
 
-Keeps the native DSH sidebar, settings, account, plugins, and archive views. The footer account row provides the **T3 模式** entry.
+Keeps the native DSH sidebar, settings, account, plugins, and archive views. The footer account row provides the **T3 mode** entry.
 
 ## Install and usage
 
