@@ -18,6 +18,7 @@ A sidebar plugin for DeepSeek Harness. Switch with one click between a **T3 Code
 - Flat thread cards that show project, title, path, time, and status at a glance.
 - Working / Snoozed / Settled shelves with collapse, counts, and drag reordering.
 - Global search, workspace filter, pin, snooze, settle, rename, and archive.
+- Git branch and linked-worktree markers; non-Git folders keep a path icon.
 - T3-style avatar, settings, and bottom action bar.
 - True black in dark mode and zinc surfaces in light mode.
 
